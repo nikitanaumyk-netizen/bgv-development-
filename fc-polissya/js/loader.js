@@ -26,8 +26,8 @@
   /* Повторний візит у межах сесії — коротший лоадер */
   var repeat = false;
   try { repeat = sessionStorage.getItem('polissya-loaded') === '1'; sessionStorage.setItem('polissya-loaded', '1'); } catch (e) {}
-  var MIN = reduced ? 500 : (repeat ? 1500 : 2800);
-  var MAX = 9000;
+  var MIN = reduced ? 500 : (repeat ? 2000 : 3300);
+  var MAX = 9500;
 
   /* ---------------- Вимір реального прогресу ---------------- */
   var target = 0.05, shown = 0, loaded = false, finishing = false, done = false, doneAt = 0;
@@ -134,14 +134,10 @@
     limb('uarmF', LEG.uarm), limb('farmF', LEG.farm)
   ];
   /* Голова в профіль: череп + обличчя/щелепа + ніс; волосся — коротка стрижка */
-  function inHead(x, y) {
-    var a = (x + 0.4) / 9.6, b = (y + 1.6) / 10.4, c = (x - 2.4) / 6.6, d = (y - 3.6) / 7.2;
-    return a * a + b * b <= 1 || c * c + d * d <= 1;
-  }
-  function inHair(x, y) {
-    var a = (x + 3.2) / 9.6, b = (y + 6.2) / 7.0;
-    return a * a + b * b <= 1 || (x < -5.4 && y < 3.6);
-  }
+  /* Голова — просто кругла, з волоссям зверху й ззаду */
+  var HR = 10.2, HCX = 0.4, HCY = -0.6;
+  function inHead(x, y) { var a = x - HCX, b = y - HCY; return a * a + b * b <= HR * HR; }
+  function inHair(x, y) { var X = x - HCX, Yv = y - HCY; return Yv < -1.6 - 0.3 * X || (X < -3 && Yv < 4.5); }
   function sampleProf(p, u) {
     var x = u * (p.length - 1), i = Math.min(p.length - 2, Math.floor(x)), f = x - i;
     var s = f * f * (3 - 2 * f);
@@ -166,7 +162,7 @@
     var n, i, x, y;
     if (b.head) {
       for (i = 0; i < 120; i++) {
-        do { x = -10 + Math.random() * 21; y = -12 + Math.random() * 23; } while (!inHead(x, y));
+        do { x = HCX - HR + Math.random() * HR * 2; y = HCY - HR + Math.random() * HR * 2; } while (!inHead(x, y));
         var sH = Math.min(1, Math.max(0, (7 - x) / 17 + (y + 4) / 40));
         b.parts.push(mk(x, y, jit(tone(inHair(x, y) ? 'hair' : 'skin', sH, false)), false));
       }
@@ -388,33 +384,25 @@
       c.beginPath(); c.ellipse(X(hc), Yy(hc), 3.9 * S, 3.3 * S, Math.atan2(dy, dx), 0, Math.PI * 2); c.fill();
     }
   }
-  function headPath(c, H) {
-    var hx = CX + H[0] * S, hy = GY + H[1] * S;
-    c.beginPath();
-    c.ellipse(hx - 0.4 * S, hy - 1.6 * S, 9.6 * S, 10.4 * S, 0, 0, Math.PI * 2);
-    c.moveTo(hx + 9 * S, hy + 3.6 * S);
-    c.ellipse(hx + 2.4 * S, hy + 3.6 * S, 6.6 * S, 7.2 * S, 0, 0, Math.PI * 2);
-    c.moveTo(hx + 8.2 * S, hy - 1.4 * S);   // ніс
-    c.quadraticCurveTo(hx + 11.2 * S, hy + 2.2 * S, hx + 8.6 * S, hy + 3.0 * S);
-    c.closePath();
-  }
   function drawHead(c, H) {
-    var hx = CX + H[0] * S, hy = GY + H[1] * S;
-    var g = c.createRadialGradient(hx + 5 * S, hy - 4 * S, 1 * S, hx, hy, 15 * S);
-    g.addColorStop(0, rgb(tone('skin', 0, false))); g.addColorStop(0.5, rgb(tone('skin', 0.45, false)));
+    var hx = CX + (H[0] + HCX) * S, hy = GY + (H[1] + HCY) * S, r = HR * S;
+    var g = c.createRadialGradient(hx + 4 * S, hy - 4 * S, 1 * S, hx, hy, r * 1.05);
+    g.addColorStop(0, rgb(tone('skin', 0, false))); g.addColorStop(0.55, rgb(tone('skin', 0.45, false)));
     g.addColorStop(0.9, rgb(tone('skin', 0.92, false))); g.addColorStop(1, rgb(mix(tone('skin', 0.92, false), RIM, 0.4)));
-    c.fillStyle = g; headPath(c, H); c.fill();
-    c.save(); headPath(c, H); c.clip();
-    var hg = c.createLinearGradient(hx + 4 * S, hy - 12 * S, hx - 8 * S, hy + 2 * S);
+    c.fillStyle = g; c.beginPath(); c.arc(hx, hy, r, 0, Math.PI * 2); c.fill();
+    c.save(); c.beginPath(); c.arc(hx, hy, r, 0, Math.PI * 2); c.clip();
+    var hg = c.createLinearGradient(hx + 4 * S, hy - r, hx - 6 * S, hy + 3 * S);
     hg.addColorStop(0, rgb(KIT.hair.l)); hg.addColorStop(0.5, rgb(KIT.hair.b)); hg.addColorStop(1, rgb(KIT.hair.d));
     c.fillStyle = hg;
-    c.beginPath(); c.ellipse(hx - 3.2 * S, hy - 6.2 * S, 9.6 * S, 7.0 * S, 0, 0, Math.PI * 2);
-    c.rect(hx - 14 * S, hy - 8 * S, 8.6 * S, 11.6 * S); c.fill();
-    c.fillStyle = rgb(tone('skin', 0.7, false));   // вухо
-    c.beginPath(); c.ellipse(hx - 1.6 * S, hy + 0.8 * S, 1.9 * S, 2.8 * S, 0.15, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(20,14,10,.85)';           // око і брова
-    c.beginPath(); c.ellipse(hx + 6.4 * S, hy - 0.6 * S, 0.9 * S, 0.7 * S, 0, 0, Math.PI * 2); c.fill();
-    c.fillRect(hx + 4.8 * S, hy - 2.9 * S, 3.4 * S, 0.8 * S);
+    /* волосся: лінія лоба під нахилом + потилиця */
+    c.beginPath();
+    c.moveTo(hx + r * 1.2, hy - 1.6 * S - 0.3 * r * 1.2);
+    c.lineTo(hx - 3 * S, hy - 1.6 * S + 0.9 * S);
+    c.lineTo(hx - 3 * S, hy + 4.5 * S);
+    c.lineTo(hx - r * 1.2, hy + 4.5 * S);
+    c.lineTo(hx - r * 1.2, hy - r * 1.2);
+    c.lineTo(hx + r * 1.2, hy - r * 1.2);
+    c.closePath(); c.fill();
     c.restore();
   }
 
@@ -576,7 +564,7 @@
 
     /* Каденс живого бігуна ≈ 160–175 кроків/хв (1.35–1.45 циклу/с);
        на старті — легкий біг, з прогресом — прискорення */
-    var hzT = 1.12 + 0.13 * shown;   // запис: 1.25 циклу/с
+    var hzT = 1.24 + 0.14 * shown;   // запис: 1.25 циклу/с, тут трохи швидше
     hzS += (hzT - hzS) * Math.min(1, dt * 0.8);   // каденс змінюється плавно, без ривків
     var hz = hzS;
     var P = step(reduced ? 0 : hz * dt);
