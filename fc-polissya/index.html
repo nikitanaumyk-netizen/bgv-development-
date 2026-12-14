@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ФК «Полісся» Житомир — Сила зграї</title>
+  <meta name="description" content="Футбольний клуб «Полісся» Житомир. Українська Прем'єр-Ліга. Поліські вовки з 1959 року. Матчі, команда, новини, квитки.">
+  <meta name="theme-color" content="#000000">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ФК «Полісся»">
+  <meta property="og:title" content="ФК «Полісся» Житомир — Сила зграї">
+  <meta property="og:description" content="Поліські вовки з 1959 року. Українська Прем'єр-Ліга.">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:image" content="assets/polissya-crest.png">
+
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <!-- Шрифти: Unbounded (дисплей, близький до словесного знака на гербі) + Manrope (текст, як на сайті BGV) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/site.css">
+
+  <!-- Критичні стилі лоадера: інлайн, щоб екран з'являвся миттєво -->
+  <style>
+    html.is-loading, html.is-loading body { overflow: hidden; }
+    .loader {
+      --p: 0;
+      position: fixed; inset: 0; z-index: 500;
+      display: grid; place-items: center;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      background: #000; color: #fff;
+      clip-path: inset(0);
+      font-family: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+    }
+    .loader::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(rgba(71,198,63,.16) 1px, transparent 1.4px) 0 0 / 22px 22px;
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0 28%, transparent 75%);
+              mask-image: radial-gradient(circle at 50% 45%, #000 0 28%, transparent 75%);
+    }
+    .loader[data-state="gone"] { display: none; }
+    .loader__stage {
+      position: relative; width: 100%;
+      display: flex; flex-direction: column; align-items: center;
+      gap: clamp(10px, 2vh, 22px);
+      animation: loaderIn .7s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .loader__figure {
+      position: relative;
+      width: min(92vw, 620px);
+      height: min(52vh, 460px);
+    }
+    .loader__figure canvas { width: 100%; height: 100%; display: block; }
+    .loader__meter { width: min(440px, 100%); }
+    .loader__head, .loader__foot { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .loader__word {
+      font-family: 'Unbounded', 'Manrope', sans-serif; font-weight: 800;
+      letter-spacing: .26em; font-size: .9rem;
+    }
+    .loader__pct {
+      font-family: 'Unbounded', 'Manrope', sans-serif; font-weight: 800;
+      font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1; letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums; display: inline-flex; align-items: baseline;
+    }
+    .loader__pct small { font-size: .38em; margin-left: 3px; letter-spacing: 0; color: rgba(255,255,255,.55); }
+    .loader__track {
+      position: relative; height: 8px; margin: 12px 0 11px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 6px, transparent 6px 8px);
+    }
+    .loader__fill {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, #47C63F 0 8px, #FFD700 8px 16px, #47C63F 16px 24px, #2E8A29 24px 32px,
+                               #FFFFFF 32px 40px, #47C63F 40px 48px, #FFD700 48px 56px, #2E8A29 56px 64px) 0 0 / 64px 100% repeat-x;
+      clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0);
+      -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+              mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+      animation: loaderPixels 1.6s steps(8, end) infinite;
+    }
+    .loader__spark {
+      position: absolute; top: 50%; left: calc(var(--p) * 100%);
+      width: 4px; height: 4px; background: #FFD700;
+      transform: translate(4px, -50%);
+      box-shadow: 6px -9px 0 #47C63F, 12px 5px 0 #fff, 19px -4px 0 #FFD700, 3px 10px 0 #47C63F, 26px 7px 0 #fff;
+      animation: loaderSpark .9s steps(3, end) infinite;
+      transition: opacity .4s;
+    }
+    .loader__foot { color: rgba(255,255,255,.55); font-size: .64rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+    .loader__caption { color: #FFD700; }
+    .loader__time { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+    .loader[data-state="complete"] .loader__spark, .loader[data-state="leaving"] .loader__spark { opacity: 0; }
+    .loader[data-state="complete"] .loader__time { color: #fff; }
+    .loader[data-state="leaving"] {
+      pointer-events: none;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path .85s cubic-bezier(.76,0,.24,1) 80ms;
+    }
+    .loader[data-state="leaving"] .loader__stage {
+      opacity: 0; transform: translateY(-5vh) scale(.98);
+      transition: opacity .45s, transform .85s cubic-bezier(.76,0,.24,1);
+    }
+    @keyframes loaderIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes loaderPixels { to { background-position: 64px 0; } }
+    @keyframes loaderSpark { 50% { transform: translate(7px, -60%); } }
+    @media (max-width: 640px) {
+      .loader__figure { height: min(50svh, 400px); }
+      .loader__meter { width: min(340px, 100%); }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .loader__stage { flex-direction: row; justify-content: center; gap: 28px; }
+      .loader__figure { height: 74svh; width: 52vw; }
+      .loader__meter { width: min(300px, 40vw); }
+      .loader[data-state="leaving"] { clip-path: none; opacity: 0; transition: opacity .25s; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .loader__fill, .loader__spark, .loader__stage { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до змісту</a>
+
+  <!-- ===================== ЛОАДЕР: футболіст із зірок біжить полем ===================== -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__stage">
+      <div class="loader__figure"><canvas id="runner-canvas"></canvas></div>
+      <div class="loader__meter">
+        <div class="loader__head">
+          <span class="loader__word">ПОЛІССЯ</span>
+          <span class="loader__pct"><span id="loader-pct">0</span><small>%</small></span>
+        </div>
+        <div class="loader__track"><span class="loader__fill"></span><span class="loader__spark"></span></div>
+        <div class="loader__foot">
+          <span class="loader__caption">Єдність зграї</span>
+          <span class="loader__time" id="loader-time">0.00s</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/loader.js"></script>
+
+  <!-- Кастомний курсор (як на сайті BGV) -->
+  <div class="cursor-layer" id="cursor-layer" aria-hidden="true">
+    <span class="cursor-ring" id="cursor-ring"></span>
+    <span class="cursor-dot" id="cursor-dot"></span>
+  </div>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#hero" aria-label="ФК «Полісся» — на початок">
+        <img class="brand__crest" src="assets/polissya-crest.webp" width="48" height="48" alt="">
+        <span class="brand__text">
+          <span class="brand__name">Полісся</span>
+          <span class="brand__sub">Житомир · 1959</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Головна навігація">
+        <a class="nav-link" href="#club">Клуб</a>
+        <a class="nav-link" href="#lupus">Сузір'я</a>
+        <a class="nav-link" href="#matches">Матчі</a>
+        <a class="nav-link" href="#team">Команда</a>
+        <a class="nav-link" href="#news">Новини</a>
+        <a class="nav-link" href="#fans">Фанам</a>
+        <a class="nav-link" href="#partners">Партнерам</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang" role="group" aria-label="Мова">
+          <button class="lang-btn" type="button" data-lang="uk" aria-pressed="true">UA</button>
+          <span aria-hidden="true">/</span>
+          <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn--yellow btn--sm header-cta" href="https://polissyafc.com/fan-klub/kvitki" target="_blank" rel="noopener">Квитки</a>
+        <button class="burger" id="burger-btn" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mobile-panel">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобільне меню -->
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+  <aside class="mobile-panel" id="mobile-panel" aria-hidden="true" aria-label="Мобільне меню">
+    <button class="mobile-close" id="mobile-close" type="button" aria-label="Закрити меню">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="mobile-nav" aria-label="Мобільна навігація">
+      <a class="mobile-link" href="#club">Клуб</a>
+      <a class="mobile-link" href="#lupus">Сузір'я Вовка</a>
+      <a class="mobile-link" href="#matches">Матчі</a>
+      <a class="mobile-link" href="#team">Команда</a>
+      <a class="mobile-link" href="#news">Новини</a>
+      <a class="mobile-link" href="#fans">Фанам</a>
+      <a class="mobile-link" href="#partners">Партнерам</a>
+    </nav>
+    <a class="btn btn--yellow mobile-cta" href="https://polissyafc.com/fan-klub/kvitki" target="_blank" rel="noopener">Купити квиток</a>
+  </aside>
+
+  <main id="main">
+
+    <!-- ===================== HERO: вовк із сузір'я ===================== -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <canvas class="hero__sky" id="wolf-canvas" aria-hidden="true"></canvas>
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="container hero__content">
+        <p class="eyebrow hero-reveal"><span class="eyebrow__dot"></span>ФК «Полісся» · Житомир · з 1959</p>
+        <h1 class="hero__title" id="hero-title">
+          <span class="line"><span class="hero-reveal">Поліські</span></span>
+          <span class="line"><span class="hero-reveal">вовки<span class="hero__star" aria-hidden="true">✦</span></span></span>
+        </h1>
+        <p class="hero__lead hero-reveal">Клуб Української Прем'єр-Ліги. Граємо як зграя — разом, сміливо і до останньої хвилини.</p>
+        <div class="hero__ctas hero-reveal">
+          <a class="btn btn--yellow" href="https://polissyafc.com/fan-klub/kvitki" target="_blank" rel="noopener">Купити квиток</a>
+          <a class="btn btn--ghost" href="#lupus">Сузір'я Вовка <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="hero__coords hero-reveal" aria-hidden="true">
+        <span>LUPUS</span>
+        <span>сузір'я Вовка</span>
+        <span>α 15ʰ · δ −42°</span>
+      </div>
+
+      <a class="hero-match hero-reveal" href="https://polissyafc.com/match" target="_blank" rel="noopener" aria-label="Остання гра: ЛНЗ 1:1 Полісся. Усі матчі на офіційному сайті">
+        <span class="hero-match__label">Остання гра · УПЛ, тур 13 · 23.11.2026</span>
+        <span class="hero-match__row">
+          <span class="hero-match__team">ЛНЗ</span>
+          <span class="hero-match__score">1<i>:</i>1</span>
+          <span class="hero-match__team hero-match__team--us">Полісся</span>
+        </span>
+      </a>
+
+      <a class="scroll-indicator" href="#club" aria-label="Прокрутити до розділу «Клуб»">
+        <span class="scroll-indicator__track"><span class="scroll-indicator__dot"></span></span>
+      </a>
+    </section>
+
+    <!-- Біжучий рядок -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>Єдність зграї</span><i>✦</i><span>Житомир</span><i>✦</i><span>1959</span><i>✦</i><span>Поліські вовки</span><i>✦</i><span>Lupus</span><i>✦</i>
+        <span>Єдність зграї</span><i>✦</i><span>Житомир</span><i>✦</i><span>1959</span><i>✦</i><span>Поліські вовки</span><i>✦</i><span>Lupus</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- ===================== КЛУБ / ЦИФРИ ===================== -->
+    <section class="club section-pad" id="club" aria-labelledby="club-title">
+      <svg class="diag" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,130 1440,30 1440,42 0,142" fill="#47C63F"/>
+        <polygon points="0,150 1440,50 1440,54 0,154" fill="#FFD700"/>
+      </svg>
+      <div class="container">
+        <div class="club__head">
+          <h2 class="section-title reveal" id="club-title">Клуб</h2>
+          <div class="club__text reveal">
+            <p>«Полісся» — футбольний клуб із Житомира, заснований у 1959 році. Назва — від краю Полісся: лісів, боліт і людей, які звикли стояти разом.</p>
+            <p>Сьогодні «вовки» грають в Українській Прем'єр-Лізі, представляють Україну в єврокубках і розвивають власну академію — від дитячих груп до жіночої команди.</p>
+          </div>
+        </div>
+
+        <ul class="stats" id="stats">
+          <li class="stat reveal">
+            <span class="stat__num" data-target="1959" data-plain="1">1959</span>
+            <span class="stat__label">рік заснування клубу</span>
+          </li>
+          <li class="stat reveal">
+            <span class="stat__num" data-target="67">67</span>
+            <span class="stat__label">років історії «вовків»</span>
+          </li>
+          <li class="stat reveal">
+            <span class="stat__num" data-target="2">2</span>
+            <span class="stat__label">єврокубкові сезони поспіль — Ліга конференцій 25/26 і 26/27</span>
+          </li>
+          <li class="stat reveal">
+            <span class="stat__num" data-target="5">5</span>
+            <span class="stat__label">команд: основа, U-19, «Полісся-2», жіноча, ДЮСШ</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== СУЗІР'Я ВОВКА ===================== -->
+    <section class="lupus section-pad" id="lupus" aria-labelledby="lupus-title">
+      <div class="container lupus__grid">
+        <div class="lupus__copy">
+          <p class="eyebrow eyebrow--dark reveal"><span class="eyebrow__dot"></span>Lupus · сезон 2026/27</p>
+          <h2 class="section-title section-title--light reveal" id="lupus-title">Сузір'я <span class="accent-y">Вовка</span></h2>
+          <p class="lupus__lead reveal">Lupus — справжнє сузір'я південного неба. Його зорі складаються у вовка — так само, як окремі гравці складаються у зграю.</p>
+          <ul class="lupus__list">
+            <li class="reveal">
+              <span class="lupus__num">01</span>
+              <div><h3>Ідея</h3><p>Кожен гравець — окрема зірка. Разом — фігура, яку видно здалеку. Це і є «Єдність зграї».</p></div>
+            </li>
+            <li class="reveal">
+              <span class="lupus__num">02</span>
+              <div><h3>Форма 26/27</h3><p>Темний комплект, на якому нанесено сузір'я Вовка, — головна деталь нового сезону.</p></div>
+            </li>
+            <li class="reveal">
+              <span class="lupus__num">03</span>
+              <div><h3>Очі зграї</h3><p>Зелене та жовте око — кольори клубу з герба. Наведіть курсор на зорі на головному екрані — сузір'я відгукнеться.</p></div>
+            </li>
+          </ul>
+          <a class="btn btn--green reveal" href="https://polissyafc.com/fan-klub/onlajn-magazin" target="_blank" rel="noopener">Онлайн-магазин <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="lupus__visual reveal" aria-hidden="true">
+          <svg class="jersey" id="jersey" viewBox="0 0 420 460">
+            <defs>
+              <linearGradient id="jg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#151a15"/>
+                <stop offset="1" stop-color="#030403"/>
+              </linearGradient>
+              <pattern id="jp" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+                <rect width="10" height="10" fill="transparent"/>
+                <rect width="5" height="10" fill="rgba(255,255,255,0.018)"/>
+              </pattern>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <clipPath id="jclip"><path d="M140 22 C160 40 260 40 280 22 L362 56 L412 150 L352 182 L330 150 L330 440 C260 452 160 452 90 440 L90 150 L68 182 L8 150 L58 56 Z"/></clipPath>
+            </defs>
+            <path class="jersey__body" d="M140 22 C160 40 260 40 280 22 L362 56 L412 150 L352 182 L330 150 L330 440 C260 452 160 452 90 440 L90 150 L68 182 L8 150 L58 56 Z" fill="url(#jg)" stroke="#47C63F" stroke-width="2"/>
+            <rect width="420" height="460" fill="url(#jp)" clip-path="url(#jclip)"/>
+            <path d="M140 22 C160 52 260 52 280 22" fill="none" stroke="#47C63F" stroke-width="6"/>
+            <path d="M8 150 L68 182" stroke="#FFD700" stroke-width="5"/>
+            <path d="M412 150 L352 182" stroke="#FFD700" stroke-width="5"/>
+            <image href="assets/polissya-crest.webp" x="236" y="80" width="48" height="48"/>
+            <g id="jersey-const" transform="translate(130 140) scale(0.82)"></g>
+          </svg>
+          <span class="lupus__tag">Форма 2026/27 · ілюстрація</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== МАТЧІ ===================== -->
+    <section class="matches section-pad" id="matches" aria-labelledby="matches-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title reveal" id="matches-title">Матчі</h2>
+          <a class="link-arrow reveal" href="https://polissyafc.com/match" target="_blank" rel="noopener">Усі матчі <span aria-hidden="true">→</span></a>
+        </div>
+
+        <ul class="match-list">
+          <li class="match-card reveal">
+            <div class="match-card__meta"><span>Українська Прем'єр-Ліга 26/27 · Тур 13</span><span>23.11.2026</span></div>
+            <div class="match-card__body">
+              <span class="match-card__team">ЛНЗ</span>
+              <span class="match-card__score">1 : 1</span>
+              <span class="match-card__team match-card__team--us">Полісся</span>
+            </div>
+            <span class="result result--d">Нічия</span>
+          </li>
+          <li class="match-card reveal">
+            <div class="match-card__meta"><span>Українська Прем'єр-Ліга 26/27 · Тур 12</span><span>06.11.2026</span></div>
+            <div class="match-card__body">
+              <span class="match-card__team match-card__team--us">Полісся</span>
+              <span class="match-card__score">2 : 0</span>
+              <span class="match-card__team">Верес</span>
+            </div>
+            <span class="result result--w">Перемога</span>
+          </li>
+          <li class="match-card reveal">
+            <div class="match-card__meta"><span>Кубок України 2026/27 · Етап 2</span><span>28.10.2026</span></div>
+            <div class="match-card__body">
+              <span class="match-card__team match-card__team--us">Полісся</span>
+              <span class="match-card__score">2 : 0</span>
+              <span class="match-card__team">Новий Розділ</span>
+            </div>
+            <span class="result result--w">Перемога</span>
+          </li>
+        </ul>
+
+        <div class="matches__cta reveal">
+          <div>
+            <h3>Наступний матч — разом зі зграєю</h3>
+            <p>Розклад, квитки й абонементи — на офіційних каналах клубу.</p>
+          </div>
+          <div class="matches__btns">
+            <a class="btn btn--dark" href="https://polissyafc.com/fan-klub/kvitki" target="_blank" rel="noopener">Квитки</a>
+            <a class="btn btn--outline" href="https://polissyafc.com/fan-klub/abonementi" target="_blank" rel="noopener">Абонементи</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== КОМАНДА ===================== -->
+    <section class="team section-pad" id="team" aria-labelledby="team-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title section-title--light reveal" id="team-title">Зграя</h2>
+          <p class="section-sub reveal">Головний тренер — <strong>Руслан Ротань</strong></p>
+        </div>
+
+        <div class="team-grid">
+          <a class="team-card team-card--main reveal" href="https://polissyafc.com/team/players" target="_blank" rel="noopener">
+            <canvas class="team-card__stars" aria-hidden="true"></canvas>
+            <span class="team-card__idx">01</span>
+            <span class="team-card__title">Основний склад</span>
+            <span class="team-card__sub">Українська Прем'єр-Ліга · Ліга конференцій</span>
+            <span class="team-card__go" aria-hidden="true">→</span>
+          </a>
+          <a class="team-card reveal" href="https://polissyafc.com/team/players-u19" target="_blank" rel="noopener">
+            <span class="team-card__idx">02</span>
+            <span class="team-card__title">U-19</span>
+            <span class="team-card__sub">Національна ліга U-19</span>
+            <span class="team-card__go" aria-hidden="true">→</span>
+          </a>
+          <a class="team-card reveal" href="https://polissyafc.com/team/polissya-2" target="_blank" rel="noopener">
+            <span class="team-card__idx">03</span>
+            <span class="team-card__title">Полісся-2</span>
+            <span class="team-card__sub">Перша ліга ПФЛ</span>
+            <span class="team-card__go" aria-hidden="true">→</span>
+          </a>
+          <a class="team-card reveal" href="https://polissyafc.com/team/women" target="_blank" rel="noopener">
+            <span class="team-card__idx">04</span>
+            <span class="team-card__title">Жіноча команда</span>
+            <span class="team-card__sub">ЖФК «Полісся»</span>
+            <span class="team-card__go" aria-hidden="true">→</span>
+          </a>
+          <a class="team-card reveal" href="https://polissyafc.com/news/category/duss-polissa" target="_blank" rel="noopener">
+            <span class="team-card__idx">05</span>
+            <span class="team-card__title">ДЮСШ «Полісся»</span>
+            <span class="team-card__sub">Академія майбутніх вовків</span>
+            <span class="team-card__go" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== НОВИНИ ===================== -->
+    <section class="news section-pad" id="news" aria-labelledby="news-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title reveal" id="news-title">Новини</h2>
+          <a class="link-arrow reveal" href="https://polissyafc.com/news" target="_blank" rel="noopener">Усі новини <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="news-grid">
+          <a class="news-card news-card--big reveal" href="https://polissyafc.com/news/ruslan-rotan-fol-zi-storoni-baboglo-ce-zlocin" target="_blank" rel="noopener">
+            <span class="news-card__art news-card__art--1" aria-hidden="true"></span>
+            <span class="news-card__body">
+              <span class="news-card__meta"><span class="tag">Інтерв'ю</span>29.11.2026</span>
+              <span class="news-card__title">Руслан Ротань: «Фол зі сторони Бабогло — це злочин»</span>
+            </span>
+          </a>
+          <a class="news-card reveal" href="https://polissyafc.com/news/polissa-prodovzilo-kontrakti-z-borisom-krusinskim-ta-oleksandrom-nazarenkom" target="_blank" rel="noopener">
+            <span class="news-card__art news-card__art--2" aria-hidden="true"></span>
+            <span class="news-card__body">
+              <span class="news-card__meta"><span class="tag">Клуб</span>27.11.2026</span>
+              <span class="news-card__title">«Полісся» продовжило контракти з Борисом Крушинським та Олександром Назаренком</span>
+            </span>
+          </a>
+          <a class="news-card reveal" href="https://polissyafc.com/news/polissa-zigralo-vniciu-z-lnz" target="_blank" rel="noopener">
+            <span class="news-card__art news-card__art--3" aria-hidden="true"></span>
+            <span class="news-card__body">
+              <span class="news-card__meta"><span class="tag">УПЛ</span>23.11.2026</span>
+              <span class="news-card__title">«Полісся» зіграло внічию з «ЛНЗ»</span>
+            </span>
+          </a>
+          <a class="news-card reveal" href="https://polissyafc.com/news/zfk-polissa-zdobuvae-suhu-peremogu-nad-ladomirom-u-domasnomu-matci" target="_blank" rel="noopener">
+            <span class="news-card__art news-card__art--4" aria-hidden="true"></span>
+            <span class="news-card__body">
+              <span class="news-card__meta"><span class="tag">ЖФК</span>16.11.2026</span>
+              <span class="news-card__title">ЖФК «Полісся» здобуває суху перемогу над «Ладомиром» у домашньому матчі</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ФАНАМ ===================== -->
+    <section class="fans section-pad" id="fans" aria-labelledby="fans-title">
+      <svg class="fans__wolf" viewBox="0 0 200 240" aria-hidden="true" id="fans-wolf"></svg>
+      <div class="container">
+        <h2 class="section-title reveal" id="fans-title">Фанам</h2>
+        <p class="fans__lead reveal">Зграя сильна, коли трибуни повні. Усе для матчдею — в один клік.</p>
+        <div class="fans-grid">
+          <a class="fan-tile reveal" href="https://polissyafc.com/fan-klub/kvitki" target="_blank" rel="noopener">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24v4a3 3 0 000 6v4H4v-4a3 3 0 000-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 9v14" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
+            <span class="fan-tile__title">Квитки</span><span class="fan-tile__sub">На домашні матчі</span>
+          </a>
+          <a class="fan-tile reveal" href="https://polissyafc.com/fan-klub/abonementi" target="_blank" rel="noopener">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 13h22M11 4v6M21 4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="fan-tile__title">Абонементи</span><span class="fan-tile__sub">Увесь сезон зі зграєю</span>
+          </a>
+          <a class="fan-tile reveal" href="https://polissyafc.com/fan-klub/onlajn-magazin" target="_blank" rel="noopener">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 5l-7 4 3 6 3-1v13h12V14l3 1 3-6-7-4c-1 2-3 3-5 3s-4-1-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span class="fan-tile__title">Онлайн-магазин</span><span class="fan-tile__sub">Форма та атрибутика</span>
+          </a>
+          <a class="fan-tile reveal" href="https://polissyafc.com/fan-klub/pravila-povedinkina-stadionah" target="_blank" rel="noopener">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l10 4v7c0 7-4.5 11-10 13C10.5 26 6 22 6 15V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11.5 16l3 3 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="fan-tile__title">Правила стадіону</span><span class="fan-tile__sub">Безпечний матчдей</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ПАРТНЕРАМ ===================== -->
+    <section class="partners section-pad" id="partners" aria-labelledby="partners-title">
+      <div class="container partners__grid">
+        <div>
+          <p class="eyebrow eyebrow--dark reveal"><span class="eyebrow__dot"></span>Для бізнесу</p>
+          <h2 class="section-title section-title--light reveal" id="partners-title">Станьте частиною <span class="accent-g">зграї</span></h2>
+          <p class="partners__lead reveal">Клуб УПЛ з єврокубковою історією, сильна регіональна аудиторія та власна академія. Підберемо формат, що працює на ваші цілі.</p>
+          <a class="btn btn--yellow reveal" href="https://polissyafc.com/dla-partneriv" target="_blank" rel="noopener">Обговорити партнерство</a>
+        </div>
+        <ul class="formats">
+          <li class="format reveal"><span class="format__star">✦</span><div><h3>Ігрова форма</h3><p>Присутність бренду на комплектах та тренувальному одязі.</p></div></li>
+          <li class="format reveal"><span class="format__star">✦</span><div><h3>Стадіон</h3><p>LED-борти, брендинг зон і активації в день матчу.</p></div></li>
+          <li class="format reveal"><span class="format__star">✦</span><div><h3>Digital і контент</h3><p>Інтеграції в соцмережі, відео та трансляції клубу.</p></div></li>
+          <li class="format reveal"><span class="format__star">✦</span><div><h3>Соціальні проєкти</h3><p>Благодійні турніри, підтримка академії та громади.</p></div></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <a class="brand brand--footer" href="#hero" aria-label="ФК «Полісся» — на початок">
+        <img class="brand__crest" src="assets/polissya-crest.webp" width="64" height="64" alt="">
+        <span class="brand__text">
+          <span class="brand__name">Полісся</span>
+          <span class="brand__sub">Футбольний клуб · Житомир</span>
+        </span>
+      </a>
+      <nav class="footer-nav" aria-label="Навігація в підвалі">
+        <div>
+          <h3>Клуб</h3>
+          <a class="footer-link" href="https://polissyafc.com/klub/kerivnictvo" target="_blank" rel="noopener">Керівництво</a>
+          <a class="footer-link" href="https://polissyafc.com/klub/infrastruktura" target="_blank" rel="noopener">Інфраструктура</a>
+          <a class="footer-link" href="https://polissyafc.com/klub/zvitnist" target="_blank" rel="noopener">Звітність</a>
+          <a class="footer-link" href="https://polissyafc.com/klub/partneri" target="_blank" rel="noopener">Партнери</a>
+        </div>
+        <div>
+          <h3>Команда</h3>
+          <a class="footer-link" href="https://polissyafc.com/team/players" target="_blank" rel="noopener">Основний склад</a>
+          <a class="footer-link" href="https://polissyafc.com/coach" target="_blank" rel="noopener">Тренери</a>
+          <a class="footer-link" href="https://polissyafc.com/team/players-u19" target="_blank" rel="noopener">U-19</a>
+          <a class="footer-link" href="https://polissyafc.com/team/ex-players" target="_blank" rel="noopener">Ексгравці</a>
+        </div>
+        <div>
+          <h3>Фанам</h3>
+          <a class="footer-link" href="https://polissyafc.com/fan-klub/kvitki" target="_blank" rel="noopener">Квитки</a>
+          <a class="footer-link" href="https://polissyafc.com/fan-klub/abonementi" target="_blank" rel="noopener">Абонементи</a>
+          <a class="footer-link" href="https://polissyafc.com/fan-klub/onlajn-magazin" target="_blank" rel="noopener">Магазин</a>
+          <a class="footer-link" href="https://polissyafc.com/kontakti" target="_blank" rel="noopener">Контакти</a>
+        </div>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> ФК «Полісся». Усі права захищено.</span>
+      <a class="footer-link" href="https://polissyafc.com/klub/privacy-policy" target="_blank" rel="noopener">Політика конфіденційності</a>
+    </div>
+  </footer>
+
+  <!-- GSAP (як на сайті BGV) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="js/wolf.js" defer></script>
+  <script src="js/site.js" defer></script>
+</body>
+</html>
