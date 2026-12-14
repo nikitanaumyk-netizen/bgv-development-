@@ -69,8 +69,8 @@
     skin: [SK, .45, W, .3, GL, .25],
     sock: [Y, .7, W, .15, G, .15],
     boot: [W, .75, Y, .25],
-    hair: [GDD, .55, GD, .45],
-    face: [SK, .55, W, .45]
+    hair: [GDD, .45, GD, .45, G, .1],
+    face: [GL, .5, SK, .38, W, .12]
   };
 
   /* ---------------- Ключові кадри бігу ----------------
@@ -101,51 +101,70 @@
 
   /* ---------------- Анатомія (юніти, зріст ≈ 178) ----------------
      prof — радіус уздовж кістки (u = 0..1), off — зсув центру вперед. */
+  /* bend — вигин кістки (юніти, + вперед): спина з плавним вигином хребта,
+     передня поверхня стегна, литка */
   var BONES = [
-    { id: 'thighB', len: 44, prof: [7.6, 8.2, 7.6, 6.4, 5.2], pal: function (u) { return u < .42 ? 'shorts' : 'skin'; }, far: true },
-    { id: 'shinB', len: 43, prof: [5, 6.2, 5.3, 3.9, 3.1], off: [0, -0.9, -0.6, 0, 0], pal: function (u) { return u > .22 ? 'sock' : 'skin'; }, far: true },
-    { id: 'footB', len: 21, prof: [3.2, 3.6, 3.3, 2.6, 1.6], off: [-.6, -.5, -.3, -.1, 0], pal: function () { return 'boot'; }, far: true },
-    { id: 'uarmB', len: 28, prof: [4.8, 4.6, 4.1, 3.6, 3.2], pal: function (u) { return u < .38 ? 'shirt' : 'skin'; }, far: true },
-    { id: 'farmB', len: 26, prof: [3.4, 3.5, 3.1, 2.7, 2.9], pal: function () { return 'skin'; }, far: true },
-    { id: 'torso', len: 54, prof: [9.6, 8.9, 9.6, 11.6, 10.4], off: [0, .3, 1.2, 2.2, 1.2], pal: function (u) { return u < .17 ? 'shorts' : 'shirt'; } },
-    { id: 'neck', len: 9, prof: [4.2, 3.8, 3.6], off: [0, .4, .8], pal: function () { return 'face'; } },
-    { id: 'head', circle: true, r: 9.4, pal: function (x, y) { return (y < -2.5 || x < -4.5) ? 'hair' : 'face'; } },
-    { id: 'thighF', len: 44, prof: [7.6, 8.2, 7.6, 6.4, 5.2], pal: function (u) { return u < .42 ? 'shorts' : 'skin'; } },
-    { id: 'shinF', len: 43, prof: [5, 6.2, 5.3, 3.9, 3.1], off: [0, -0.9, -0.6, 0, 0], pal: function (u) { return u > .22 ? 'sock' : 'skin'; } },
-    { id: 'footF', len: 21, prof: [3.2, 3.6, 3.3, 2.6, 1.6], off: [-.6, -.5, -.3, -.1, 0], pal: function () { return 'boot'; } },
-    { id: 'uarmF', len: 28, prof: [4.8, 4.6, 4.1, 3.6, 3.2], pal: function (u) { return u < .38 ? 'shirt' : 'skin'; } },
-    { id: 'farmF', len: 26, prof: [3.4, 3.5, 3.1, 2.7, 2.9], pal: function () { return 'skin'; } }
+    { id: 'thighB', len: 44, bend: 1.2, prof: [7.8, 8.4, 7.8, 6.6, 5.4], pal: function (u) { return u < .42 ? 'shorts' : 'skin'; }, far: true },
+    { id: 'shinB', len: 43, bend: -0.9, prof: [5.2, 6.3, 5.4, 4, 3.3], off: [0, -0.9, -0.6, 0, 0], pal: function (u) { return u > .22 ? 'sock' : 'skin'; }, far: true },
+    { id: 'footB', len: 21, bend: -0.6, prof: [3.4, 3.8, 3.4, 2.7, 1.8], off: [-.6, -.5, -.3, -.1, 0], pal: function () { return 'boot'; }, far: true },
+    { id: 'uarmB', len: 28, bend: 0.5, prof: [5, 4.7, 4.2, 3.7, 3.3], pal: function (u) { return u < .38 ? 'shirt' : 'skin'; }, far: true },
+    { id: 'farmB', len: 26, bend: 0, prof: [3.5, 3.6, 3.2, 2.8, 3.1], pal: function () { return 'skin'; }, far: true },
+    { id: 'torso', len: 54, bend: -3.2, prof: [9.8, 9.2, 9.8, 11.4, 10.6, 9.2], off: [-.4, .4, 1.4, 2, 1.2, .4], pal: function (u) { return u < .17 ? 'shorts' : 'shirt'; } },
+    { id: 'neck', len: 10, bend: 0.8, prof: [5.4, 4.3, 4.1], off: [0, .5, .9], pal: function () { return 'face'; } },
+    { id: 'head', head: true, pal: function (x, y) { return (y < -3.2 + x * 0.22 || (x < -5 && y < 4)) ? 'hair' : 'face'; } },
+    { id: 'thighF', len: 44, bend: 1.2, prof: [7.8, 8.4, 7.8, 6.6, 5.4], pal: function (u) { return u < .42 ? 'shorts' : 'skin'; } },
+    { id: 'shinF', len: 43, bend: -0.9, prof: [5.2, 6.3, 5.4, 4, 3.3], off: [0, -0.9, -0.6, 0, 0], pal: function (u) { return u > .22 ? 'sock' : 'skin'; } },
+    { id: 'footF', len: 21, bend: -0.6, prof: [3.4, 3.8, 3.4, 2.7, 1.8], off: [-.6, -.5, -.3, -.1, 0], pal: function () { return 'boot'; } },
+    { id: 'uarmF', len: 28, bend: 0.5, prof: [5, 4.7, 4.2, 3.7, 3.3], pal: function (u) { return u < .38 ? 'shirt' : 'skin'; } },
+    { id: 'farmF', len: 26, bend: 0, prof: [3.5, 3.6, 3.2, 2.8, 3.1], pal: function () { return 'skin'; } }
   ];
+  /* Голова: череп + щелепа (дві еліпси), без кутів */
+  function inHead(x, y) {
+    var a = (x + 0.4) / 10.4, b = (y + 1.6) / 10.8, c = (x - 2.6) / 7.2, d = (y - 4.2) / 7.6;
+    return a * a + b * b <= 1 || c * c + d * d <= 1;
+  }
   function sampleProf(p, u) {
     var x = u * (p.length - 1), i = Math.min(p.length - 2, Math.floor(x)), f = x - i;
     var s = f * f * (3 - 2 * f);
     return p[i] + (p[i + 1] - p[i]) * s;
   }
 
-  var CELL = 2.7;
+  /* Зорі розкидані природно (випадкова вибірка по площі), а не сіткою;
+     третина — по контуру, щоб силует був круглим і чітким */
+  var CELL = 2.4;
   BONES.forEach(function (b) {
     b.parts = [];
-    if (b.circle) {
-      for (var x = -b.r; x <= b.r; x += CELL) for (var y = -b.r; y <= b.r; y += CELL) {
-        /* Голова трохи овальна, з потилицею */
-        var ex = x / (b.r * (x < 0 ? 1.05 : 0.95)), ey = y / (b.r * 1.08);
-        if (ex * ex + ey * ey > 1) continue;
+    var n, i, x, y;
+    if (b.head) {
+      n = 150;
+      for (i = 0; i < n; i++) {
+        do { x = -11 + Math.random() * 21; y = -12.5 + Math.random() * 24.5; } while (!inHead(x, y));
+        b.parts.push(mk(x, y, pick(PAL[b.pal(x, y)]), b.far));
+      }
+      for (i = 0; i < 34; i++) {   // контур черепа
+        var ang = Math.random() * Math.PI * 2;
+        x = -0.4 + Math.cos(ang) * 10.1; y = -1.6 + Math.sin(ang) * 10.5;
+        if (!inHead(x * 1.0, y)) continue;
         b.parts.push(mk(x, y, pick(PAL[b.pal(x, y)]), b.far));
       }
       return;
     }
-    for (var s = 0; s <= b.len + 0.01; s += CELL * 0.9) {
-      var u = s / b.len, r = sampleProf(b.prof, u), o = b.off ? sampleProf(b.off, u) : 0;
-      for (var v = -r; v <= r; v += CELL * 0.9) {
-        b.parts.push(mk(u, v + o, pick(PAL[b.pal(u)]), b.far));
-      }
+    var rmax = Math.max.apply(null, b.prof), area = 0;
+    for (var k = 0; k <= 20; k++) area += sampleProf(b.prof, k / 20) * 2 * b.len / 21;
+    n = Math.round(area / (CELL * CELL * 0.62));
+    for (i = 0; i < n; i++) {
+      var u, r;
+      do { u = Math.random(); r = sampleProf(b.prof, u); } while (Math.random() > r / rmax);
+      var o = b.off ? sampleProf(b.off, u) : 0;
+      var v = i % 3 === 0 ? (Math.random() < .5 ? -1 : 1) * r * (0.84 + Math.random() * 0.14) : (Math.random() * 2 - 1) * r * 0.9;
+      b.parts.push(mk(u, v + o, pick(PAL[b.pal(u)]), b.far));
     }
   });
   function mk(u, v, col, far) {
     var ang = Math.random() * Math.PI * 2, rad = 0.35 + Math.random() * 0.75;
     return {
       u: u, v: v, col: col, far: !!far,
-      sz: CELL * (0.7 + Math.random() * 0.28),
+      sz: CELL * (0.55 + Math.random() * 0.5),
       sx: Math.cos(ang) * rad, sy: Math.sin(ang) * rad * 0.7,
       d: Math.random() * 0.62, tw: Math.random() * Math.PI * 2,
       x: 0, y: 0
@@ -186,8 +205,8 @@
     var N = shift(LN), F = shift(LF);
     var up = [Math.sin(lean), -Math.cos(lean)];
     var chest = add(hip, up, 54);
-    var neckTop = add(chest, [Math.sin(lean * 0.4), -Math.cos(lean * 0.4)], 9);
-    var head = [neckTop[0] + 1.5, neckTop[1] - 8.6];
+    var neckTop = add(chest, [Math.sin(lean * 1.6 + .12), -Math.cos(lean * 1.6 + .12)], 10);
+    var head = [neckTop[0] + 0.6, neckTop[1] - 8.4];
     /* Плечі трохи «пливуть» протилежно тазу */
     var sw = Math.sin(2 * Math.PI * t) * 1.6;
     var shN = add(hip, up, 48); shN = [shN[0] - sw, shN[1]];
@@ -326,6 +345,61 @@
     return P;
   }
 
+  /* Кістка як квадратична крива Без'є: точка на u з відступом v по нормалі */
+  function frameOf(A, B, bend) {
+    var dx = B[0] - A[0], dy = B[1] - A[1], L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / L, ny = dx / L;
+    if (nx < -0.05 || (Math.abs(nx) <= 0.05 && ny < 0)) { nx = -nx; ny = -ny; }   // нормаль «вперед»
+    var C = [(A[0] + B[0]) / 2 + nx * bend, (A[1] + B[1]) / 2 + ny * bend];
+    return function (u, v) {
+      var iu = 1 - u;
+      var px = iu * iu * A[0] + 2 * u * iu * C[0] + u * u * B[0];
+      var py = iu * iu * A[1] + 2 * u * iu * C[1] + u * u * B[1];
+      var tx = 2 * iu * (C[0] - A[0]) + 2 * u * (B[0] - C[0]);
+      var ty = 2 * iu * (C[1] - A[1]) + 2 * u * (B[1] - C[1]);
+      var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+      var mx = -ty / tl, my = tx / tl;
+      if (mx * nx + my * ny < 0) { mx = -mx; my = -my; }
+      return [px + mx * v, py + my * v];
+    };
+  }
+
+  /* Силует малюється в окремий шар суцільним кольором і накладається одним проходом —
+     без темних плям у місцях перетину */
+  var layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  function drawBodyLayer(P, far, alpha) {
+    if (layer.width !== canvas.width || layer.height !== canvas.height) { layer.width = canvas.width; layer.height = canvas.height; }
+    lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, layer.width, layer.height);
+    lctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    lctx.fillStyle = '#47C63F';
+    for (var i = 0; i < BONES.length; i++) {
+      var bone = BONES[i];
+      if (!!bone.far !== far) continue;
+      var seg = P[bone.id];
+      lctx.beginPath();
+      if (bone.head) {
+        var H = seg[0];
+        lctx.ellipse(CX + (H[0] - 0.4) * S, GY + (H[1] - 1.6) * S, 10.6 * S, 11 * S, 0, 0, Math.PI * 2);
+        lctx.fill(); lctx.beginPath();
+        lctx.ellipse(CX + (H[0] + 2.6) * S, GY + (H[1] + 4.2) * S, 7.4 * S, 7.8 * S, 0, 0, Math.PI * 2);
+        lctx.fill();
+        continue;
+      }
+      var fr = frameOf(seg[0], seg[1], bone.bend || 0), k, pt, ST = 14;
+      for (k = 0; k <= ST; k++) { pt = fr(k / ST, sampleProf(bone.prof, k / ST) + (bone.off ? sampleProf(bone.off, k / ST) : 0)); lctx[k ? 'lineTo' : 'moveTo'](CX + pt[0] * S, GY + pt[1] * S); }
+      for (k = ST; k >= 0; k--) { pt = fr(k / ST, -sampleProf(bone.prof, k / ST) + (bone.off ? sampleProf(bone.off, k / ST) : 0)); lctx.lineTo(CX + pt[0] * S, GY + pt[1] * S); }
+      lctx.closePath(); lctx.fill();
+      var e0 = fr(0, bone.off ? bone.off[0] : 0), e1 = fr(1, bone.off ? bone.off[bone.off.length - 1] : 0);
+      lctx.beginPath(); lctx.arc(CX + e0[0] * S, GY + e0[1] * S, bone.prof[0] * S, 0, Math.PI * 2); lctx.fill();
+      lctx.beginPath(); lctx.arc(CX + e1[0] * S, GY + e1[1] * S, bone.prof[bone.prof.length - 1] * S, 0, Math.PI * 2); lctx.fill();
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  }
+
   function render(now, Pg, P) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W_, H_);
@@ -349,42 +423,31 @@
     }
     ctx.globalAlpha = 1;
 
-    /* М'яка «тілесна» підкладка: силует читається як людина ще до повного збору */
-    var bodyA = clamp01((Pg - 0.35) / 0.5) * 0.16;
+    /* Гладкий силует тіла під зорями: читається як жива людина */
+    var bodyA = clamp01((Pg - 0.3) / 0.55);
     var formSum = 0;
-    for (var b = 0; b < BONES.length; b++) {
-      var bone = BONES[b], seg = P[bone.id];
-      var A = seg[0], B = seg[1] || seg[0];
-      var dx = B[0] - A[0], dy = B[1] - A[1];
-      var len = Math.sqrt(dx * dx + dy * dy) || 1;
-      var nx = -dy / len, ny = dx / len;
-      /* Перпендикуляр завжди дивиться «вперед» (+x), щоб литки/груди були з правильного боку */
-      if (!bone.circle && nx < 0) { nx = -nx; ny = -ny; }
-
-      if (bodyA > 0 && !bone.circle) {
-        ctx.strokeStyle = 'rgba(71,198,63,' + (bodyA * (bone.far ? .6 : 1)) + ')';
-        ctx.lineCap = 'round';
-        ctx.lineWidth = sampleProf(bone.prof, .5) * 2 * S;
-        ctx.beginPath(); ctx.moveTo(CX + A[0] * S, GY + A[1] * S); ctx.lineTo(CX + B[0] * S, GY + B[1] * S); ctx.stroke();
-      }
-
+    if (bodyA > 0) { drawBodyLayer(P, true, bodyA * 0.14); drawBodyLayer(P, false, bodyA * 0.24); }
+    for (var bI = 0; bI < BONES.length; bI++) {
+      var bone = BONES[bI], seg = P[bone.id];
+      var fr = bone.head ? null : frameOf(seg[0], seg[1], bone.bend || 0);
       var parts = bone.parts;
       for (var q = 0; q < parts.length; q++) {
-        var p = parts[q], lx, ly;
-        if (bone.circle) { lx = A[0] + p.u; ly = A[1] + p.v; }
-        else { lx = A[0] + dx * p.u + nx * p.v; ly = A[1] + dy * p.u + ny * p.v; }
-        var tx = CX + lx * S, ty = GY + ly * S;
+        var p = parts[q], lp;
+        if (bone.head) lp = [seg[0][0] + p.u, seg[0][1] + p.v];
+        else lp = fr(p.u, p.v);
+        var tx = CX + lp[0] * S, ty = GY + lp[1] * S;
         var f = ease(clamp01((Pg * 1.45 - p.d) / 0.55));
         formSum += f;
         var sx = W_ / 2 + p.sx * W_ * 0.5, sy = H_ * 0.45 + p.sy * H_ * 0.5;
         var x = sx + (tx - sx) * f, y = sy + (ty - sy) * f;
         p.x = x; p.y = y;
-        var size = p.sz * S * (0.45 + 0.55 * f);
-        var tw = f < 1 ? 0.45 + 0.4 * Math.sin(now / 260 + p.tw) : 1;
+        var rad = p.sz * S * 0.5 * (0.5 + 0.5 * f);
+        var tw = f < 1 ? 0.45 + 0.4 * Math.sin(now / 260 + p.tw) : 0.85 + 0.15 * Math.sin(now / 400 + p.tw);
         ctx.globalAlpha = (0.35 + 0.65 * f) * tw * (p.far ? 0.55 : 1);
         ctx.fillStyle = p.col;
-        ctx.fillRect(x - size / 2, y - size / 2, size, size);
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.globalAlpha = 1;
     }
     ctx.globalAlpha = 1;
 
