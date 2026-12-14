@@ -103,6 +103,25 @@
     return K[0][1];
   }
   var RAD = Math.PI / 180;
+  /* Додаткове згладжування: кожна крива кута проходить гаусів фільтр по циклу —
+     прибирає дрібні «злами» між ключовими кадрами, рух стає м'якшим */
+  var SMN = 480;
+  function smoothTable(fn, sigma) {
+    var raw = [], out = [], i, k, R = Math.ceil(sigma * SMN * 3), w = [], ws = 0;
+    for (i = 0; i < SMN; i++) raw.push(fn(i / SMN));
+    for (k = -R; k <= R; k++) { var g = Math.exp(-0.5 * Math.pow(k / (sigma * SMN), 2)); w.push(g); ws += g; }
+    for (i = 0; i < SMN; i++) { var acc = 0; for (k = -R; k <= R; k++) acc += raw[(i + k + SMN * 4) % SMN] * w[k + R]; out.push(acc / ws); }
+    return out;
+  }
+  function look(T, t) {
+    var x = (((t % 1) + 1) % 1) * SMN, i = Math.floor(x), f = x - i;
+    return T[i % SMN] + (T[(i + 1) % SMN] - T[i % SMN]) * f;
+  }
+  var kfRaw = kf;
+  kf = function (K, t) {
+    if (!K.__T) K.__T = smoothTable(function (u) { return kfRaw(K, u); }, 0.018);
+    return look(K.__T, t);
+  };
 
   /* ---------------- Анатомія (юніти, зріст ≈ 178) ----------------
      pf / pb — товщина від осі кістки до переду / до спини (асиметрично,
@@ -148,18 +167,21 @@
 
   /* Мозаїка: дрібні «плитки», що лежать уздовж кістки (як у референсі),
      кожна з власним відтінком світла — дає живу фактуру шкіри й тканини */
-  var CELL = 2.0;
+  var CELL = 2.7;
   function jit(c) {
-    var m = 0.84 + Math.random() * 0.32;
+    var m = 0.74 + Math.random() * 0.5;
     var o = [Math.min(255, c[0] * m), Math.min(255, c[1] * m), Math.min(255, c[2] * m)];
-    if (Math.random() < 0.06) o = mix(o, [255, 255, 255], 0.35);
+    var r = Math.random();
+    if (r < 0.08) o = mix(o, [255, 255, 255], 0.55);          // світлі «пікселі»
+    else if (r < 0.12) o = mix(o, [255, 215, 0], 0.5);        // жовті вкраплення клубу
+    else if (r < 0.17) o = mix(o, [71, 198, 63], 0.5);        // зелені вкраплення
     return rgb(o);
   }
   BONES.forEach(function (b) {
     b.parts = [];
     var n, i, x, y;
     if (b.head) {
-      for (i = 0; i < 190; i++) {
+      for (i = 0; i < 120; i++) {
         do { x = -10 + Math.random() * 21; y = -12 + Math.random() * 23; } while (!inHead(x, y));
         var sH = Math.min(1, Math.max(0, (7 - x) / 17 + (y + 4) / 40));
         b.parts.push(mk(x, y, jit(tone(inHair(x, y) ? 'hair' : 'skin', sH, false)), false));
@@ -176,12 +198,16 @@
       var s = (f - v) / (f + bk);
       b.parts.push(mk(u, v, jit(tone(regAt(b, u), s, b.far)), b.far));
     }
+    if (b.fist) for (i = 0; i < 9; i++) {   // кулак теж із плиток
+      var fu = 1.02 + Math.random() * 0.14, fv = (Math.random() * 2 - 1) * 3.2;
+      b.parts.push(mk(fu, fv, jit(tone('skin', (3.2 - fv) / 6.4, b.far)), b.far));
+    }
   });
   function mk(u, v, col, far) {
     var ang = Math.random() * Math.PI * 2, rad = 0.35 + Math.random() * 0.75;
     return {
       u: u, v: v, col: col, far: !!far,
-      sz: CELL * (0.7 + Math.random() * 0.45),
+      sz: CELL * (0.92 + Math.random() * 0.22),
       sx: Math.cos(ang) * rad, sy: Math.sin(ang) * rad * 0.7,
       d: Math.random() * 0.62, tw: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 6,
@@ -207,15 +233,18 @@
     return { knee: knee, ankle: ankle, heel: heel, toe: toe, fd: fd };
   }
 
+  /* Висота таза: з контакту стоп + політ, потім згладжена по циклу —
+     без ривків у моменти зміни опорної ноги */
+  var HIPT = smoothTable(function (t) {
+    function low(L) { return Math.max(L.heel[1] + 2.5, L.toe[1] + 1.6, L.ankle[1] + 3.2); }
+    var c = Math.max(low(legLocal(t, [0, 0])), low(legLocal(t + 0.5, [0, 0])));
+    var tt = t % 0.5, fl = tt > 0.36 ? Math.pow(Math.sin(Math.PI * (tt - 0.36) / 0.14), 2) * 3.6 : 0;
+    return -c - fl;
+  }, 0.03);
   function pose(t) {
     var lean = (9 + 2 * Math.sin(4 * Math.PI * (t - 0.1))) * RAD;  // нахил корпусу
     var LN = legLocal(t, [0, 0]), LF = legLocal(t + 0.5, [0, 0]);
-    function low(L) { return Math.max(L.heel[1] + 2.5, L.toe[1] + 1.6, L.ankle[1] + 3.2); }
-    /* Таз опускається до опорної стопи; у фазі польоту — підйом */
-    var contact = Math.max(low(LN), low(LF));
-    var tt = t % 0.5;
-    var flight = tt > 0.37 && tt < 0.5 ? Math.sin(Math.PI * (tt - 0.37) / 0.13) * 4.2 : 0;
-    var hipY = -contact - flight;
+    var hipY = look(HIPT, t);
     var hip = [0, hipY];
     function shift(L) {
       return { knee: [L.knee[0], L.knee[1] + hipY], ankle: [L.ankle[0], L.ankle[1] + hipY], heel: [L.heel[0], L.heel[1] + hipY], toe: [L.toe[0], L.toe[1] + hipY] };
@@ -519,13 +548,19 @@
         var x = sx + (tx - sx) * f, y = sy + (ty - sy) * f;
         p.x = x; p.y = y;
         var h = p.sz * S * 0.5 * (0.55 + 0.45 * f);
-        var tw = f < 1 ? 0.5 + 0.4 * Math.sin(now / 260 + p.tw) : 0.85 + 0.15 * Math.sin(now / 520 + p.tw);
+        var tw = f < 1 ? 0.5 + 0.4 * Math.sin(now / 260 + p.tw) : 0.9 + 0.1 * Math.sin(now / 700 + p.tw);
         /* Поки летить — яскрава зірка; у тілі — напівпрозора фактура поверх об'єму */
-        ctx.globalAlpha = ((1 - f) * 0.95 + f * (p.far ? 0.3 : bone.head ? 0.28 : 0.44)) * tw;
+        ctx.globalAlpha = ((1 - f) * 0.95 + f * (p.far ? 0.62 : 0.96)) * tw;
         ctx.fillStyle = p.col;
-        var a = ang + p.spin * (1 - f), cs = Math.cos(a), sn = Math.sin(a);
-        ctx.setTransform(cs * DPR, sn * DPR, -sn * DPR, cs * DPR, x * DPR, y * DPR);
-        ctx.fillRect(-h, -h, h * 2, h * 2);
+        /* Квадратні «пікселі» мозаїки рівно по екрану; у польоті — обертаються */
+        if (f < 1) {
+          var a = p.spin * (1 - f), cs = Math.cos(a), sn = Math.sin(a);
+          ctx.setTransform(cs * DPR, sn * DPR, -sn * DPR, cs * DPR, x * DPR, y * DPR);
+          ctx.fillRect(-h, -h, h * 2, h * 2);
+        } else {
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.fillRect(x - h, y - h, h * 2, h * 2);
+        }
       }
     }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -574,7 +609,7 @@
       glowDraw(bodyA);
     }
     for (var g = 0; g < 3; g++) {
-      if (bodyA > 0) compositeGroup(g, bodyA);
+      if (bodyA > 0) compositeGroup(g, bodyA * (g === 0 ? 0.35 : 0.5));
       formSum += drawTiles(now, Pg, P, g);
     }
 
@@ -608,8 +643,8 @@
 
     /* Каденс живого бігуна ≈ 160–175 кроків/хв (1.35–1.45 циклу/с);
        на старті — легкий біг, з прогресом — прискорення */
-    var hzT = 1.2 + 0.24 * shown;
-    hzS += (hzT - hzS) * Math.min(1, dt * 1.2);   // каденс змінюється плавно, без ривків
+    var hzT = 1.08 + 0.2 * shown;
+    hzS += (hzT - hzS) * Math.min(1, dt * 0.8);   // каденс змінюється плавно, без ривків
     var hz = hzS;
     var P = step(reduced ? 0 : hz * dt);
 
